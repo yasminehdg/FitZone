@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitZone - Paiement d'Abonnement</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --orange: #F97316;
+            --green: #22C55E;
+            --dark-gray: #1F2937;
+            --light-gray: #F9FAFB;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-gray);
+            color: var(--dark-gray);
+            min-height: 100vh;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 4px 20px rgba(249, 115, 22, 0.3);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 6px 30px rgba(249, 115, 22, 0.5);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .slide-up {
+            animation: slideUp 0.8s ease-out;
+        }
+
+        /* Header */
+        .navbar {
+            background-color: var(--dark-gray);
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            color: var(--orange) !important;
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .navbar-brand:hover {
+            color: var(--green) !important;
+            transition: color 0.3s ease;
+        }
+
+        /* Main Container */
+        .payment-container {
+            max-width: 900px;
+            margin: 3rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Card */
+        .payment-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem 2.5rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .payment-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .payment-header h1 {
+            color: var(--orange);
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .payment-header p {
+            color: #6B7280;
+            font-size: 1.1rem;
+        }
+
+        /* Section Titles */
+        .section-title {
+            color: var(--dark-gray);
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid var(--orange);
+            display: inline-block;
+        }
+
+        /* Subscription Plans */
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .plan-card {
+            background: var(--light-gray);
+            border: 3px solid transparent;
+            border-radius: 15px;
+            padding: 2rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .plan-card.selected {
+            border-color: var(--orange);
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.05), rgba(34, 197, 94, 0.05));
+            box-shadow: 0 8px 25px rgba(249, 115, 22, 0.2);
+        }
+
+        .plan-badge {
+            position: absolute;
+            top: -12px;
+            right: 20px;
+            background: var(--green);
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .plan-duration {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--dark-gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .plan-price {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--orange);
+            margin-bottom: 0.5rem;
+        }
+
+        .plan-price-unit {
+            font-size: 1rem;
+            color: #6B7280;
+        }
+
+        .plan-savings {
+            color: var(--green);
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+        }
+
+        .plan-features {
+            list-style: none;
+            padding: 0;
+            margin-top: 1rem;
+        }
+
+        .plan-features li {
+            padding: 0.4rem 0;
+            color: #4B5563;
+            font-size: 0.9rem;
+        }
+
+        /* Payment Methods */
+        .payment-methods {
+            margin-bottom: 3rem;
+        }
+
+        .method-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .method-card {
+            background: var(--light-gray);
+            border: 3px solid transparent;
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .method-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .method-card.selected {
+            border-color: var(--green);
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.05), rgba(249, 115, 22, 0.05));
+        }
+
+        .method-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .method-name {
+            font-weight: 600;
+            color: var(--dark-gray);
+        }
+
+        /* Summary */
+        .payment-summary {
+            background: linear-gradient(135deg, var(--light-gray), #E5E7EB);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-left: 5px solid var(--orange);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            color: var(--dark-gray);
+        }
+
+        .summary-row.total {
+            border-top: 2px solid #D1D5DB;
+            margin-top: 0.5rem;
+            padding-top: 1rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .summary-row.total .amount {
+            color: var(--orange);
+        }
+
+        /* Pay Button */
+        .btn-pay {
+            background: linear-gradient(135deg, var(--orange), #EA580C);
+            color: white;
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            width: 100%;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(249, 115, 22, 0.3);
+        }
+
+        .btn-pay:hover {
+            animation: pulse 1s infinite;
+        }
+
+        .btn-pay:active {
+            transform: scale(0.98);
+        }
+
+        .btn-pay:disabled {
+            background: #D1D5DB;
+            cursor: not-allowed;
+            animation: none;
+        }
+
+        /* Security Badge */
+        .security-info {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #6B7280;
+            font-size: 0.9rem;
+        }
+
+        .security-info span {
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark-gray);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 4rem;
+        }
+
+        footer p {
+            margin: 0;
+            opacity: 0.8;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .payment-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .payment-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .plans-grid, .method-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-pay {
+                padding: 1rem 2rem;
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">💪 FitZone</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="payment-container">
+        <div class="payment-card fade-in">
+            <div class="payment-header">
+                <h1>🎯 Choisissez Votre Abonnement</h1>
+                <p>Démarrez votre transformation dès aujourd'hui</p>
+            </div>
+
+            <!-- Subscription Plans -->
+            <section class="mb-5">
+                <h2 class="section-title">📅 Durée d'abonnement</h2>
+                <div class="plans-grid">
+                    <div class="plan-card" onclick="selectPlan(this, '1 mois', 49.90)">
+                        <div class="plan-duration">1 Mois</div>
+                        <div class="plan-price">49,90€<span class="plan-price-unit">/mois</span></div>
+                        <ul class="plan-features">
+                            <li>✓ Accès illimité</li>
+                            <li>✓ Tous les cours collectifs</li>
+                            <li>✓ Espace cardio & musculation</li>
+                        </ul>
+                    </div>
+
+                    <div class="plan-card" onclick="selectPlan(this, '3 mois', 129.90)">
+                        <span class="plan-badge">Populaire</span>
+                        <div class="plan-duration">3 Mois</div>
+                        <div class="plan-price">129,90€<span class="plan-price-unit">/total</span></div>
+                        <div class="plan-savings">💰 Économisez 20€</div>
+                        <ul class="plan-features">
+                            <li>✓ Accès illimité</li>
+                            <li>✓ Tous les cours collectifs</li>
+                            <li>✓ 1 séance coaching offerte</li>
+                            <li>✓ Programme personnalisé</li>
+                        </ul>
+                    </div>
+
+                    <div class="plan-card" onclick="selectPlan(this, '6 mois', 239.90)">
+                        <span class="plan-badge" style="background: var(--orange);">Meilleure offre</span>
+                        <div class="plan-duration">6 Mois</div>
+                        <div class="plan-price">239,90€<span class="plan-price-unit">/total</span></div>
+                        <div class="plan-savings">💰 Économisez 60€</div>
+                        <ul class="plan-features">
+                            <li>✓ Accès illimité</li>
+                            <li>✓ Tous les cours collectifs</li>
+                            <li>✓ 3 séances coaching offertes</li>
+                            <li>✓ Programme personnalisé</li>
+                            <li>✓ Suivi nutritionnel inclus</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Payment Methods -->
+            <section class="payment-methods">
+                <h2 class="section-title">💳 Mode de paiement</h2>
+                <div class="method-grid">
+                    <div class="method-card" onclick="selectMethod(this, 'Carte bancaire')">
+                        <div class="method-icon">💳</div>
+                        <div class="method-name">Carte bancaire</div>
+                    </div>
+                    <div class="method-card" onclick="selectMethod(this, 'PayPal')">
+                        <div class="method-icon">🅿️</div>
+                        <div class="method-name">PayPal</div>
+                    </div>
+                    <div class="method-card" onclick="selectMethod(this, 'Apple Pay')">
+                        <div class="method-icon">🍎</div>
+                        <div class="method-name">Apple Pay</div>
+                    </div>
+                    <div class="method-card" onclick="selectMethod(this, 'Google Pay')">
+                        <div class="method-icon">🔵</div>
+                        <div class="method-name">Google Pay</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Payment Summary -->
+            <div class="payment-summary">
+                <div class="summary-row">
+                    <span>Abonnement sélectionné :</span>
+                    <span id="selectedPlan">-</span>
+                </div>
+                <div class="summary-row">
+                    <span>Mode de paiement :</span>
+                    <span id="selectedMethod">-</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total à payer :</span>
+                    <span class="amount" id="totalAmount">0,00€</span>
+                </div>
+            </div>
+
+            <!-- Pay Button -->
+            <button class="btn-pay" id="payBtn" onclick="processPayment(); window.location.href='dashboard_membre.html';" disabled>
+                🔒 Payer maintenant
+            </button>
+
+            <div class="security-info">
+                🔒 Paiement <span>100% sécurisé</span> - Vos données sont protégées
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 FitZone - Votre salle de sport connectée</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let selectedPlanData = null;
+        let selectedMethodData = null;
+
+        function selectPlan(element, planName, price) {
+            document.querySelectorAll('.plan-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            
+            selectedPlanData = { name: planName, price: price };
+            document.getElementById('selectedPlan').textContent = planName;
+            document.getElementById('totalAmount').textContent = price.toFixed(2).replace('.', ',') + '€';
+            
+            updatePayButton();
+        }
+
+        function selectMethod(element, methodName) {
+            document.querySelectorAll('.method-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            
+            selectedMethodData = methodName;
+            document.getElementById('selectedMethod').textContent = methodName;
+            
+            updatePayButton();
+        }
+
+        function updatePayButton() {
+            const payBtn = document.getElementById('payBtn');
+            if (selectedPlanData && selectedMethodData) {
+                payBtn.disabled = false;
+            } else {
+                payBtn.disabled = true;
+            }
+        }
+
+        function processPayment() {
+            const payBtn = document.getElementById('payBtn');
+            payBtn.disabled = true;
+            payBtn.innerHTML = '⏳ Traitement en cours...';
+            
+            setTimeout(() => {
+                alert('🎉 Paiement réussi !\n\nVotre abonnement ' + selectedPlanData.name + ' est maintenant actif.\nBienvenue chez FitZone ! 💪');
+                payBtn.innerHTML = '✓ Paiement effectué';
+                payBtn.style.background = 'var(--green)';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

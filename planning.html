@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitZone - Planning des cours</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --orange: #F97316;
+            --vert: #22C55E;
+            --gris-fonce: #1F2937;
+            --gris-clair: #F9FAFB;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gris-clair);
+            color: var(--gris-fonce);
+            min-height: 100vh;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--orange);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-size: 28px;
+            font-weight: 800;
+            color: white !important;
+            letter-spacing: -1px;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 600;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+            transform: translateY(-2px);
+        }
+
+        .btn-retour {
+            background: white;
+            color: var(--orange);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .btn-retour:hover {
+            background: var(--vert);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* En-tête */
+        .header-section {
+            background: linear-gradient(135deg, var(--orange), #FB923C);
+            color: white;
+            padding: 60px 0 80px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .header-title {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .header-subtitle {
+            font-size: 18px;
+            opacity: 0.95;
+        }
+
+        /* Filtres */
+        .filter-section {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-top: -40px;
+            margin-bottom: 40px;
+            animation: slideUp 0.8s ease-out 0.2s both;
+        }
+
+        .filter-btn {
+            background: var(--gris-clair);
+            color: var(--gris-fonce);
+            border: 2px solid transparent;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            margin: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .filter-btn:hover {
+            background: var(--orange);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: var(--orange);
+            color: white;
+            border-color: var(--orange);
+        }
+
+        /* Cartes de cours */
+        .cours-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            animation: slideUp 0.6s ease-out both;
+        }
+
+        .cours-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .cours-card-1 { animation-delay: 0.1s; }
+        .cours-card-2 { animation-delay: 0.2s; }
+        .cours-card-3 { animation-delay: 0.3s; }
+        .cours-card-4 { animation-delay: 0.4s; }
+        .cours-card-5 { animation-delay: 0.5s; }
+        .cours-card-6 { animation-delay: 0.6s; }
+
+        .cours-header {
+            padding: 20px;
+            color: white;
+            position: relative;
+        }
+
+        .cours-header-yoga { background: linear-gradient(135deg, #8B5CF6, #A78BFA); }
+        .cours-header-crossfit { background: linear-gradient(135deg, var(--orange), #FB923C); }
+        .cours-header-cardio { background: linear-gradient(135deg, #EF4444, #F87171); }
+        .cours-header-musculation { background: linear-gradient(135deg, var(--gris-fonce), #374151); }
+        .cours-header-pilates { background: linear-gradient(135deg, #EC4899, #F472B6); }
+        .cours-header-hiit { background: linear-gradient(135deg, #F59E0B, #FBBF24); }
+
+        .cours-type {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+
+        .cours-nom {
+            font-size: 24px;
+            font-weight: 800;
+            margin: 5px 0;
+        }
+
+        .cours-body {
+            padding: 25px;
+        }
+
+        .cours-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: var(--gris-fonce);
+        }
+
+        .cours-icon {
+            font-size: 20px;
+            margin-right: 12px;
+            min-width: 30px;
+        }
+
+        .cours-label {
+            font-size: 14px;
+            color: #6B7280;
+            font-weight: 600;
+        }
+
+        .cours-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--gris-fonce);
+        }
+
+        .places-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-left: 10px;
+        }
+
+        .places-disponible {
+            background: #DEF7EC;
+            color: var(--vert);
+        }
+
+        .places-limite {
+            background: #FEF3C7;
+            color: #F59E0B;
+        }
+
+        .btn-reserver {
+            background: var(--vert);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 14px;
+        }
+
+        .btn-reserver:hover {
+            background: var(--orange);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(249, 115, 22, 0.3);
+        }
+
+        .btn-reserver:active {
+            transform: translateY(0);
+        }
+
+        /* Section vide */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 32px;
+            }
+
+            .filter-section {
+                padding: 20px;
+            }
+
+            .filter-btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="dashboard_membre.html">
+                <span style="color: white;">Fit</span><span style="color: var(--vert);">Zone</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" style="background: white;">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard_membre.html">Tableau de bord</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="planning.html">Planning</a>
+                    </li>
+                    <li class="nav-item">
+                        <button class="btn-retour" onclick="window.location.href='dashboard_membre.html'">← Retour</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- En-tête -->
+    <div class="header-section">
+        <div class="container text-center">
+            <h1 class="header-title">📅 Planning des cours FitZone</h1>
+            <p class="header-subtitle">Découvrez nos cours variés et réservez votre place</p>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="container" style="margin-top: -40px; padding-bottom: 60px;">
+        <!-- Filtres -->
+        <div class="filter-section">
+            <div class="text-center mb-3">
+                <strong style="color: var(--gris-fonce);">Filtrer par catégorie :</strong>
+            </div>
+            <div class="text-center">
+                <button class="filter-btn active" onclick="filterCours('tous')">Tous les cours</button>
+                <button class="filter-btn" onclick="filterCours('yoga')">🧘 Yoga</button>
+                <button class="filter-btn" onclick="filterCours('crossfit')">🏋️ CrossFit</button>
+                <button class="filter-btn" onclick="filterCours('cardio')">❤️ Cardio</button>
+                <button class="filter-btn" onclick="filterCours('musculation')">💪 Musculation</button>
+            </div>
+        </div>
+
+        <!-- Grille de cours -->
+        <div class="row">
+            <!-- Cours 1 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="cours-card cours-card-1" data-category="yoga">
+                    <div class="cours-header cours-header-yoga">
+                        <div class="cours-type">Bien-être</div>
+                        <div class="cours-nom">Yoga Flow</div>
+                    </div>
+                    <div class="cours-body">
+                        <div class="cours-info">
+                            <div class="cours-icon">👤</div>
+                            <div>
+                                <div class="cours-label">Coach</div>
+                                <div class="cours-value">Marie Dubois</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">📅</div>
+                            <div>
+                                <div class="cours-label">Date</div>
+                                <div class="cours-value">Lundi 11 Nov</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">⏰</div>
+                            <div>
+                                <div class="cours-label">Horaire</div>
+                                <div class="cours-value">14:00 - 15:00</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">📍</div>
+                            <div>
+                                <div class="cours-label">Lieu</div>
+                                <div class="cours-value">Salle 2 <span class="places-badge places-disponible">8 places</span></div>
+                            </div>
+                        </div>
+                        <button class="btn-reserver"onclick="window.location.href='réservation.html'">✓ Réserver ma place</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cours 2 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="cours-card cours-card-2" data-category="crossfit">
+                    <div class="cours-header cours-header-crossfit">
+                        <div class="cours-type">Intensif</div>
+                        <div class="cours-nom">CrossFit</div>
+                    </div>
+                    <div class="cours-body">
+                        <div class="cours-info">
+                            <div class="cours-icon">👤</div>
+                            <div>
+                                <div class="cours-label">Coach</div>
+                                <div class="cours-value">Thomas Laurent</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">📅</div>
+                            <div>
+                                <div class="cours-label">Date</div>
+                                <div class="cours-value">Lundi 11 Nov</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">⏰</div>
+                            <div>
+                                <div class="cours-label">Horaire</div>
+                                <div class="cours-value">18:30 - 19:30</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">📍</div>
+                            <div>
+                                <div class="cours-label">Lieu</div>
+                                <div class="cours-value">Box <span class="places-badge places-limite">3 places</span></div>
+                            </div>
+                        </div>
+                        <button class="btn-reserver"onclick="window.location.href='réservation.html'">✓ Réserver ma place</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cours 3 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="cours-card cours-card-3" data-category="cardio">
+                    <div class="cours-header cours-header-cardio">
+                        <div class="cours-type">Endurance</div>
+                        <div class="cours-nom">Cardio Burn</div>
+                    </div>
+                    <div class="cours-body">
+                        <div class="cours-info">
+                            <div class="cours-icon">👤</div>
+                            <div>
+                                <div class="cours-label">Coach</div>
+                                <div class="cours-value">Julie Martin</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">📅</div>
+                            <div>
+                                <div class="cours-label">Date</div>
+                                <div class="cours-value">Mardi 12 Nov</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">⏰</div>
+                            <div>
+                                <div class="cours-label">Horaire</div>
+                                <div class="cours-value">09:00 - 10:00</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">📍</div>
+                            <div>
+                                <div class="cours-label">Lieu</div>
+                                <div class="cours-value">Salle 1 <span class="places-badge places-disponible">12 places</span></div>
+                            </div>
+                        </div>
+                        <button class="btn-reserver"onclick="window.location.href='réservation.html'">✓ Réserver ma place</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cours 4 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="cours-card cours-card-4" data-category="musculation">
+                    <div class="cours-header cours-header-musculation">
+                        <div class="cours-type">Force</div>
+                        <div class="cours-nom">Musculation</div>
+                    </div>
+                    <div class="cours-body">
+                        <div class="cours-info">
+                            <div class="cours-icon">👤</div>
+                            <div>
+                                <div class="cours-label">Coach</div>
+                                <div class="cours-value">Marc Durand</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">📅</div>
+                            <div>
+                                <div class="cours-label">Date</div>
+                                <div class="cours-value">Mardi 12 Nov</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">⏰</div>
+                            <div>
+                                <div class="cours-label">Horaire</div>
+                                <div class="cours-value">17:00 - 18:00</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">📍</div>
+                            <div>
+                                <div class="cours-label">Lieu</div>
+                                <div class="cours-value">Salle Poids <span class="places-badge places-disponible">6 places</span></div>
+                            </div>
+                        </div>
+                        <button class="btn-reserver"onclick="window.location.href='réservation.html'">✓ Réserver ma place</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cours 5 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="cours-card cours-card-5" data-category="yoga">
+                    <div class="cours-header cours-header-yoga">
+                        <div class="cours-type">Relaxation</div>
+                        <div class="cours-nom">Yoga Nidra</div>
+                    </div>
+                    <div class="cours-body">
+                        <div class="cours-info">
+                            <div class="cours-icon">👤</div>
+                            <div>
+                                <div class="cours-label">Coach</div>
+                                <div class="cours-value">Sophie Chen</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">📅</div>
+                            <div>
+                                <div class="cours-label">Date</div>
+                                <div class="cours-value">Mercredi 13 Nov</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">⏰</div>
+                            <div>
+                                <div class="cours-label">Horaire</div>
+                                <div class="cours-value">19:00 - 20:00</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">📍</div>
+                            <div>
+                                <div class="cours-label">Lieu</div>
+                                <div class="cours-value">Salle 3 <span class="places-badge places-disponible">10 places</span></div>
+                            </div>
+                        </div>
+                        <button class="btn-reserver"onclick="window.location.href='réservation.html'">✓ Réserver ma place</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cours 6 -->
+            <div class="col-lg-4 col-md-6">
+                <div class="cours-card cours-card-6" data-category="cardio">
+                    <div class="cours-header cours-header-hiit">
+                        <div class="cours-type">Haute Intensité</div>
+                        <div class="cours-nom">HIIT Training</div>
+                    </div>
+                    <div class="cours-body">
+                        <div class="cours-info">
+                            <div class="cours-icon">👤</div>
+                            <div>
+                                <div class="cours-label">Coach</div>
+                                <div class="cours-value">Alex Moreau</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">📅</div>
+                            <div>
+                                <div class="cours-label">Date</div>
+                                <div class="cours-value">Jeudi 14 Nov</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">⏰</div>
+                            <div>
+                                <div class="cours-label">Horaire</div>
+                                <div class="cours-value">12:00 - 12:45</div>
+                            </div>
+                        </div>
+                        <div class="cours-info">
+                            <div class="cours-icon">📍</div>
+                            <div>
+                                <div class="cours-label">Lieu</div>
+                                <div class="cours-value">Salle 1 <span class="places-badge places-limite">2 places</span></div>
+                            </div>
+                        </div>
+                        <button class="btn-reserver"onclick="window.location.href='réservation.html'">✓ Réserver ma place</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function filterCours(category) {
+            const cards = document.querySelectorAll('.cours-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            cards.forEach(card => {
+                if (category === 'tous' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                    card.style.animation = 'slideUp 0.6s ease-out';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        document.querySelectorAll('.btn-reserver').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const originalText = this.innerHTML;
+                this.innerHTML = '✓ Réservé !';
+                this.style.background = 'var(--vert)';
+                
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>

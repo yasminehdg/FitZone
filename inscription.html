@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitZone - Inscription</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --orange: #F97316;
+            --vert: #22C55E;
+            --gris-fonce: #1F2937;
+            --gris-clair: #F9FAFB;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gris-clair);
+            color: var(--gris-fonce);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .signup-container {
+            animation: fadeIn 0.8s ease-out;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .signup-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 50px 40px;
+            animation: slideUp 1s ease-out 0.2s both;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo-text {
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: -2px;
+        }
+
+        .logo-fit {
+            color: var(--orange);
+        }
+
+        .logo-zone {
+            color: var(--vert);
+        }
+
+        .logo-icon {
+            display: inline-block;
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--orange), var(--vert));
+            border-radius: 12px;
+            margin-bottom: 12px;
+            position: relative;
+            animation: pulse 2s infinite;
+        }
+
+        .logo-icon::before {
+            content: "💪";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+        }
+
+        .page-title {
+            color: var(--orange);
+            font-size: 26px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .form-label {
+            color: var(--gris-fonce);
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-control {
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--orange);
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.1);
+            outline: none;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .row-form {
+            margin-bottom: 20px;
+        }
+
+        .btn-inscription {
+            background: var(--orange);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 15px;
+        }
+
+        .btn-inscription:hover {
+            background: var(--vert);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-inscription:active {
+            transform: translateY(0);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: var(--vert);
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .login-link a:hover {
+            color: var(--orange);
+            text-decoration: underline;
+        }
+
+        .decorative-element {
+            position: fixed;
+            border-radius: 50%;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        .circle-1 {
+            width: 350px;
+            height: 350px;
+            background: var(--orange);
+            top: -120px;
+            right: -120px;
+        }
+
+        .circle-2 {
+            width: 250px;
+            height: 250px;
+            background: var(--vert);
+            bottom: -80px;
+            left: -80px;
+        }
+
+        .circle-3 {
+            width: 150px;
+            height: 150px;
+            background: var(--orange);
+            top: 50%;
+            left: -50px;
+            opacity: 0.05;
+        }
+
+        .password-strength {
+            font-size: 12px;
+            margin-top: 5px;
+            color: #6B7280;
+        }
+
+        @media (max-width: 576px) {
+            .signup-card {
+                padding: 40px 25px;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+
+            .logo-text {
+                font-size: 36px;
+            }
+
+            body {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="decorative-element circle-1"></div>
+    <div class="decorative-element circle-2"></div>
+    <div class="decorative-element circle-3"></div>
+
+    <div class="signup-container">
+        <div class="signup-card">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <div class="logo-text">
+                    <span class="logo-fit">Fit</span><span class="logo-zone">Zone</span>
+                </div>
+            </div>
+
+            <h1 class="page-title">Créer un compte FitZone</h1>
+
+            <form>
+                <div class="row row-form">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="nom">Nom</label>
+                            <input 
+                                type="text" 
+                                class="form-control" 
+                                id="nom" 
+                                placeholder="Dupont"
+                                required
+                            >
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="prenom">Prénom</label>
+                            <input 
+                                type="text" 
+                                class="form-control" 
+                                id="prenom" 
+                                placeholder="Jean"
+                                required
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input 
+                        type="email" 
+                        class="form-control" 
+                        id="email" 
+                        placeholder="votre@email.com"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Mot de passe</label>
+                    <input 
+                        type="password" 
+                        class="form-control" 
+                        id="password" 
+                        placeholder="••••••••"
+                        required
+                    >
+                    <div class="password-strength">Minimum 8 caractères</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirm-password">Confirmer le mot de passe</label>
+                    <input 
+                        type="password" 
+                        class="form-control" 
+                        id="confirm-password" 
+                        placeholder="••••••••"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn-inscription">
+                    S'inscrire
+                </button>
+
+                <div class="login-link">
+                    Déjà un compte ? <a href="index.html">Connectez-vous</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

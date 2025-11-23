@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitZone - Dashboard Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --orange: #F97316;
+            --green: #22C55E;
+            --dark-gray: #1F2937;
+            --light-gray: #F9FAFB;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-gray);
+            color: var(--dark-gray);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: linear-gradient(180deg, var(--orange) 0%, #ea580c 100%);
+            min-height: 100vh;
+            position: fixed;
+            width: 250px;
+            color: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar .logo {
+            padding: 2rem 1.5rem;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .sidebar .nav-link {
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: rgba(255,255,255,0.15);
+            border-left-color: white;
+        }
+
+        .sidebar .nav-link i {
+            font-size: 1.2rem;
+            width: 25px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-bar h1 {
+            color: var(--orange);
+            font-weight: bold;
+            margin: 0;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(249, 115, 22, 0.2);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.orange {
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--orange);
+        }
+
+        .stat-icon.green {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--green);
+        }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--dark-gray);
+            margin: 0;
+        }
+
+        .stat-info p {
+            color: #6B7280;
+            margin: 0;
+        }
+
+        /* Section Cards */
+        .section-card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .section-card h2 {
+            color: var(--orange);
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Tables */
+        .table-custom {
+            background: white;
+        }
+
+        .table-custom thead {
+            background-color: var(--orange);
+            color: white;
+        }
+
+        .table-custom tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+        .table-custom tbody tr:hover {
+            background-color: rgba(249, 115, 22, 0.05);
+        }
+
+        /* Buttons */
+        .btn-orange {
+            background-color: var(--orange);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-orange:hover {
+            background-color: #ea580c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+            color: white;
+        }
+
+        .btn-green {
+            background-color: var(--green);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-green:hover {
+            background-color: #16a34a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+            color: white;
+        }
+
+        .btn-gray {
+            background-color: #6B7280;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-gray:hover {
+            background-color: #4B5563;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 0.3rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        /* Badge */
+        .badge-success {
+            background-color: var(--green);
+        }
+
+        .badge-warning {
+            background-color: #F59E0B;
+        }
+
+        .badge-danger {
+            background-color: #EF4444;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+
+            .sidebar .logo,
+            .sidebar .nav-link span {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 70px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-dumbbell"></i> FitZone
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="#dashboard">
+                <i class="fas fa-chart-line"></i>
+                <span>Tableau de bord</span>
+            </a>
+            <a class="nav-link active" href="#membres">
+                <i class="fas fa-users"></i>
+                <span>Membres</span>
+            </a>
+            <a class="nav-link" href="#cours">
+                <i class="fas fa-running"></i>
+                <span>Cours</span>
+            </a>
+            <a class="nav-link" href="#paiements">
+                <i class="fas fa-credit-card"></i>
+                <span>Paiements</span>
+            </a>
+            <a class="nav-link" href="#entraineurs">
+                <i class="fas fa-user-tie"></i>
+                <span>Entraîneurs</span>
+            </a>
+            <a class="nav-link" href="#rapports">
+                <i class="fas fa-file-alt"></i>
+                <span>Rapports</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar fade-in">
+            <h1><i class="fas fa-tachometer-alt"></i> Dashboard Admin</h1>
+            <div>
+                <button class="btn btn-orange"><i class="fas fa-bell"></i> Notifications</button>
+<button class="btn btn-gray ms-2" onclick="window.location.href='dashboard_admin.html'">
+    <i class="fas fa-user-circle"></i> Admin
+</button>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid fade-in" style="animation-delay: 0.1s;">
+            <div class="stat-card">
+                <div class="stat-icon orange">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>1,247</h3>
+                    <p>Membres actifs</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="fas fa-running"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>42</h3>
+                    <p>Cours cette semaine</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">
+                    <i class="fas fa-euro-sign"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>48,560 €</h3>
+                    <p>Revenus du mois</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>18</h3>
+                    <p>Entraîneurs</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Membres Section -->
+        <div class="section-card fade-in" id="membres" style="animation-delay: 0.2s;">
+            <h2><i class="fas fa-users"></i> Gestion des Membres</h2>
+<button class="btn btn-gray mb-3" data-bs-toggle="modal" data-bs-target="#addMemberModal">
+  <i class="fas fa-plus"></i> Ajouter un membre
+</button>            <div class="table-responsive">
+                <table class="table table-custom table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Email</th>
+                            <th>Abonnement</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#1001</td>
+                            <td>Sophie Martin</td>
+                            <td>sophie.martin@email.com</td>
+                            <td>Premium</td>
+                            <td><span class="badge badge-success">Actif</span></td>
+                            <td>
+                                <button class="btn btn-orange btn-sm"><i class="fas fa-edit"></i> Modifier</button>
+                                <button class="btn btn-green btn-sm"><i class="fas fa-trash"></i> Supprimer</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#1002</td>
+                            <td>Lucas Dubois</td>
+                            <td>lucas.dubois@email.com</td>
+                            <td>Standard</td>
+                            <td><span class="badge badge-success">Actif</span></td>
+                            <td>
+                                <button class="btn btn-orange btn-sm"><i class="fas fa-edit"></i> Modifier</button>
+                                <button class="btn btn-green btn-sm"><i class="fas fa-trash"></i> Supprimer</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#1003</td>
+                            <td>Emma Leroy</td>
+                            <td>emma.leroy@email.com</td>
+                            <td>Premium</td>
+                            <td><span class="badge badge-warning">Expirant</span></td>
+                            <td>
+                                <button class="btn btn-orange btn-sm"><i class="fas fa-edit"></i> Modifier</button>
+                                <button class="btn btn-green btn-sm"><i class="fas fa-trash"></i> Supprimer</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#1004</td>
+                            <td>Thomas Bernard</td>
+                            <td>thomas.bernard@email.com</td>
+                            <td>VIP</td>
+                            <td><span class="badge badge-success">Actif</span></td>
+                            <td>
+                                <button class="btn btn-orange btn-sm"><i class="fas fa-edit"></i> Modifier</button>
+                                <button class="btn btn-green btn-sm"><i class="fas fa-trash"></i> Supprimer</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Cours Section -->
+        <div class="section-card fade-in" id="cours" style="animation-delay: 0.3s;">
+            <h2><i class="fas fa-running"></i> Gestion des Cours</h2>
+<button class="btn btn-gray mb-3" data-bs-toggle="modal" data-bs-target="#addCourseModal">
+  <i class="fas fa-plus"></i> Ajouter un cours
+</button>            <div class="table-responsive">
+                <table class="table table-custom table-hover">
+                    <thead>
+                        <tr>
+                            <th>Cours</th>
+                            <th>Entraîneur</th>
+                            <th>Horaire</th>
+                            <th>Capacité</th>
+                            <th>Inscrits</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Yoga Matinal</td>
+                            <td>Marie Dubois</td>
+                            <td>Lun-Mer-Ven 7h00</td>
+                            <td>20</td>
+                            <td>18/20</td>
+                            <td>
+                                <button class="btn btn-orange btn-sm"><i class="fas fa-edit"></i> Modifier</button>
+                                <button class="btn btn-green btn-sm"><i class="fas fa-trash"></i> Supprimer</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>CrossFit Intense</td>
+                            <td>Marc Lefebvre</td>
+                            <td>Mar-Jeu 18h30</td>
+                            <td>15</td>
+                            <td>15/15</td>
+                            <td>
+                                <button class="btn btn-orange btn-sm"><i class="fas fa-edit"></i> Modifier</button>
+                                <button class="btn btn-green btn-sm"><i class="fas fa-trash"></i> Supprimer</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Pilates</td>
+                            <td>Julie Moreau</td>
+                            <td>Lun-Jeu 19h00</td>
+                            <td>12</td>
+                            <td>10/12</td>
+                            <td>
+                                <button class="btn btn-orange btn-sm"><i class="fas fa-edit"></i> Modifier</button>
+                                <button class="btn btn-green btn-sm"><i class="fas fa-trash"></i> Supprimer</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Paiements Section -->
+        <div class="section-card fade-in" id="paiements" style="animation-delay: 0.4s;">
+            <h2><i class="fas fa-credit-card"></i> Gestion des Paiements</h2>
+            <div class="table-responsive">
+                <table class="table table-custom table-hover">
+                    <thead>
+                        <tr>
+                            <th>Transaction</th>
+                            <th>Membre</th>
+                            <th>Montant</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#PAY-2547</td>
+                            <td>Sophie Martin</td>
+                            <td>59,90 €</td>
+                            <td>15/11/2025</td>
+                            <td><span class="badge badge-success">Payé</span></td>
+                            <td>
+                                <button class="btn btn-orange btn-sm"><i class="fas fa-eye"></i> Voir</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#PAY-2546</td>
+                            <td>Lucas Dubois</td>
+                            <td>39,90 €</td>
+                            <td>14/11/2025</td>
+                            <td><span class="badge badge-success">Payé</span></td>
+                            <td>
+                                <button class="btn btn-orange btn-sm"><i class="fas fa-eye"></i> Voir</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#PAY-2545</td>
+                            <td>Emma Leroy</td>
+                            <td>59,90 €</td>
+                            <td>13/11/2025</td>
+                            <td><span class="badge badge-warning">En attente</span></td>
+                            <td>
+                                <button class="btn btn-orange btn-sm"><i class="fas fa-eye"></i> Voir</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#PAY-2544</td>
+                            <td>Thomas Bernard</td>
+                            <td>99,90 €</td>
+                            <td>12/11/2025</td>
+                            <td><span class="badge badge-success">Payé</span></td>
+                            <td>
+                                <button class="btn btn-orange btn-sm"><i class="fas fa-eye"></i> Voir</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Entraîneurs Section -->
+        <div class="section-card fade-in" id="entraineurs" style="animation-delay: 0.5s;">
+            <h2><i class="fas fa-user-tie"></i> Gestion des Entraîneurs</h2>
+<button class="btn btn-gray mb-3" data-bs-toggle="modal" data-bs-target="#addTrainerModal">
+  <i class="fas fa-plus"></i> Ajouter un entraîneur
+</button>
+            <div class="table-responsive">
+                <table class="table table-custom table-hover">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Spécialité</th>
+                            <th>Email</th>
+                            <th>Cours assignés</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Marie Dubois</td>
+                            <td>Yoga</td>
+                            <td>marie.dubois@fitzone.com</td>
+                            <td>3</td>
+                            <td>
+                                <button class="btn btn-orange btn-sm"><i class="fas fa-edit"></i> Modifier</button>
+                                <button class="btn btn-green btn-sm"><i class="fas fa-trash"></i> Supprimer</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Marc Lefebvre</td>
+                            <td>CrossFit</td>
+                            <td>marc.lefebvre@fitzone.com</td>
+                            <td>4</td>
+                            <td>
+                                <button class="btn btn-orange btn-sm"><i class="fas fa-edit"></i> Modifier</button>
+                                <button class="btn btn-green btn-sm"><i class="fas fa-trash"></i> Supprimer</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Julie Moreau</td>
+                            <td>Pilates</td>
+                            <td>julie.moreau@fitzone.com</td>
+                            <td>2</td>
+                            <td>
+                                <button class="btn btn-orange btn-sm"><i class="fas fa-edit"></i> Modifier</button>
+                                <button class="btn btn-green btn-sm"><i class="fas fa-trash"></i> Supprimer</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Rapports Section -->
+        <div class="section-card fade-in" id="rapports" style="animation-delay: 0.6s;">
+            <h2><i class="fas fa-file-alt"></i> Rapports</h2>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <button class="btn btn-orange w-100 py-3">
+                        <i class="fas fa-chart-bar"></i> Rapport mensuel des revenus
+                    </button>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <button class="btn btn-orange w-100 py-3">
+                        <i class="fas fa-users"></i> Rapport d'activité des membres
+                    </button>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <button class="btn btn-orange w-100 py-3">
+                        <i class="fas fa-running"></i> Fréquentation des cours
+                    </button>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <button class="btn btn-orange w-100 py-3">
+                        <i class="fas fa-file-export"></i> Exporter toutes les données
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Navigation active state
+        document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                
+                const target = this.getAttribute('href').substring(1);
+                const section = document.getElementById(target);
+                if (section) {
+                    section.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.section-card').forEach(card => {
+            observer.observe(card);
+        });
+       document.querySelectorAll('.btn-orange.btn-sm').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        const button = e.currentTarget;
+        const row = button.closest('tr');
+        if(!row) return;
+
+        const nom = row.children[1].textContent.trim();
+        const email = row.children[2].textContent.trim();
+        const abonnement = row.children[3].textContent.trim();
+
+        document.querySelector('#editMemberForm [name="nom"]').value = nom;
+        document.querySelector('#editMemberForm [name="email"]').value = email;
+        document.querySelector('#editMemberForm [name="abonnement"]').value = abonnement;
+
+        new bootstrap.Modal(document.getElementById('editMemberModal')).show();
+    });
+});
+
+
+document.querySelectorAll('.btn-green.btn-sm').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        const row = e.target.closest('tr');
+        if(confirm(`Voulez-vous vraiment supprimer ${row.children[1].textContent} ?`)) {
+            row.remove(); // Supprime temporairement la ligne du tableau
+            // Ici tu enverras la requête à ta base de données
+        }
+    });
+});
+
+    </script>
+
+
+
+
+    <div class="modal fade" id="addMemberModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Ajouter un membre</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="addMemberForm">
+          <div class="mb-3">
+            <label>Nom</label>
+            <input type="text" class="form-control" name="nom" required>
+          </div>
+          <div class="mb-3">
+            <label>Email</label>
+            <input type="email" class="form-control" name="email" required>
+          </div>
+          <div class="mb-3">
+            <label>Abonnement</label>
+            <select class="form-select" name="abonnement">
+              <option>Standard</option>
+              <option>Premium</option>
+              <option>VIP</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-orange">Ajouter</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="addCourseModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Ajouter un cours</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="addCourseForm">
+          <div class="mb-3">
+            <label>Nom du cours</label>
+            <input type="text" class="form-control" name="cours" required>
+          </div>
+          <div class="mb-3">
+            <label>Entraîneur</label>
+            <input type="text" class="form-control" name="entraineur" required>
+          </div>
+          <div class="mb-3">
+            <label>Horaire</label>
+            <input type="text" class="form-control" name="horaire" placeholder="Ex: Lun-Mer-Ven 7h00" required>
+          </div>
+          <div class="mb-3">
+            <label>Capacité</label>
+            <input type="number" class="form-control" name="capacite" required>
+          </div>
+          <button type="submit" class="btn btn-orange">Ajouter</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ajouter un entraîneur -->
+<div class="modal fade" id="addTrainerModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Ajouter un entraîneur</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="addTrainerForm">
+          <div class="mb-3">
+            <label>Nom</label>
+            <input type="text" class="form-control" name="nom" required>
+          </div>
+          <div class="mb-3">
+            <label>Spécialité</label>
+            <input type="text" class="form-control" name="specialite" required>
+          </div>
+          <div class="mb-3">
+            <label>Email</label>
+            <input type="email" class="form-control" name="email" required>
+          </div>
+          <div class="mb-3">
+            <label>Nombre de cours assignés</label>
+            <input type="number" class="form-control" name="cours_assignes" required>
+          </div>
+          <button type="submit" class="btn btn-orange">Ajouter</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Modal Éditer un membre -->
+    <div class="modal fade" id="editMemberModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Modifier un membre</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form id="editMemberForm">
+              <div class="mb-3">
+                <label>Nom</label>
+                <input type="text" class="form-control" name="nom" required>
+              </div>
+              <div class="mb-3">
+                <label>Email</label>
+                <input type="email" class="form-control" name="email" required>
+              </div>
+              <div class="mb-3">
+                <label>Abonnement</label>
+                <select class="form-select" name="abonnement">
+                  <option>Standard</option>
+                  <option>Premium</option>
+                  <option>VIP</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-orange">Enregistrer</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+ <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
